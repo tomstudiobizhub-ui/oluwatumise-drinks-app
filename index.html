@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OLUWA-TUMISE DRINKS STORE</title>
+    
+    <!-- PWA Manifest & Theme Color -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #333; padding-bottom: 70px; }
+        
+        /* Login Screen */
+        #loginScreen {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10000; padding: 20px;
+        }
+        .login-box {
+            background: white; border-radius: 15px; padding: 30px;
+            width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .login-box h1 { text-align: center; color: #667eea; margin-bottom: 10px; font-size: 24px; }
+        .login-box .subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 14px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; font-size: 13px; }
+        .form-control {
+            width: 100%; padding: 12px; border: 2px solid #e1e8ed; border-radius: 8px;
+            font-size: 15px; transition: border-color 0.3s;
+        }
+        .form-control:focus { outline: none; border-color: #667eea; }
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s; margin-bottom: 10px;
+        }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:active { background: #5568d3; transform: scale(0.98); }
+        .btn-secondary { background: #e1e8ed; color: #555; }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-danger { background: #f56565; color: white; }
+        .btn-warning { background: #ed8936; color: white; }
+        .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; display: inline-block; margin: 2px; }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 15px 20px; text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;
+        }
+        .header .logo { font-size: 40px; margin-bottom: 5px; }
+        .header h1 { font-size: 22px; margin-bottom: 3px; }
+        .header p { font-size: 12px; opacity: 0.9; }
+        .user-bar {
+            background: rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 20px;
+            display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.3); border: none; color: white;
+            padding: 4px 10px; border-radius: 12px; cursor: pointer; font-size: 12px;
+        }
+        .logout-btn:active { background: rgba(255,255,255,0.5); }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex; justify-content: center; background: white; border-bottom: 2px solid #e1e8ed;
+            overflow-x: auto; position: sticky; top: 60px; z-index: 99;
+            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .nav-tab {
+            padding: 12px 20px; cursor: pointer; border: none; background: none;
+            font-size: 13px; font-weight: 600; color: #666; white-space: nowrap;
+            border-bottom: 3px solid transparent; transition: all 0.3s;
+        }
+        .nav-tab:active { background: #f0f2f5; }
+        .nav-tab.active { color: #667eea; border-bottom-color: #667eea; }
+        
+        /* Container & Sections */
+        .container { padding: 15px; max-width: 800px; margin: 0 auto; }
+        .section { display: none; animation: fadeIn 0.3s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Cards */
+        .card {
+            background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 4px solid #667eea;
+        }
+        .card h3 {
+            color: #667eea; margin-bottom: 15px; font-size: 16px;
+            border-bottom: 2px solid #f0f2f5; padding-bottom: 10px;
+        }
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+        }
+        .back-btn {
+            background: #f0f2f5; border: none; color: #667eea; padding: 5px 10px;
+            border-radius: 15px; cursor: pointer; font-size: 12px; font-weight: 600;
+        }
+        .form-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 150px; }
+        
+        /* Tables */
+        .table-container { overflow-x: auto; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e1e8ed; }
+        th { background: #f7fafc; font-weight: 600; color: #4a5568; font-size: 12px; text-transform: uppercase; }
+        tr:active { background: #f0f2f5; }
+        
+        /* Stats & Alerts */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+        .stat-card {
+            background: white; padding: 15px; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center;
+        }
+        .stat-card h4 { color: #718096; font-size: 11px; margin-bottom: 8px; text-transform: uppercase; }
+        .stat-card .value { font-size: 24px; font-weight: bold; color: #667eea; }
+        .alert {
+            padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; line-height: 1.5;
+        }
+        .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+        .alert-danger { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        
+        /* Badges */
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        
+        /* Session & Order Header */
+        .order-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; padding: 12px; background: #f7fafc; border-radius: 8px;
+        }
+        .session-info strong { color: #667eea; }
+        .session-info .time { font-size: 12px; color: #718096; margin-top: 4px; }
+        
+        /* Modal */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white; border-radius: 15px; max-width: 400px; width: 100%;
+            max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { padding: 15px 20px; border-bottom: 2px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { color: #667eea; font-size: 16px; }
+        .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+        .modal-body { padding: 20px; }
+        .modal-footer { padding: 15px 20px; border-top: 2px solid #f0f2f5; display: flex; gap: 10px; }
+        
+        /* Receipt */
+        .receipt-container { background: white; padding: 20px; border-radius: 10px; margin: 10px 0; }
+        .receipt { background: white; padding: 20px; border: 2px dashed #667eea; border-radius: 10px; }
+        .receipt-header { text-align: center; border-bottom: 2px solid #667eea; padding-bottom: 15px; margin-bottom: 15px; }
+        .receipt-header h2 { color: #e53e3e; font-size: 22px; margin-bottom: 5px; }
+        .receipt-header p { color: #4a5568; font-size: 14px; }
+        .receipt-info { margin-bottom: 15px; font-size: 13px; line-height: 1.8; }
+        .receipt-info strong { color: #2d3748; }
+        .receipt-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e1e8ed; font-size: 13px; }
+        .receipt-total { border-top: 2px solid #2d3748; margin-top: 10px; padding-top: 10px; display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; color: #2d3748; }
+        .receipt-footer { text-align: center; margin-top: 20px; padding-top: 15px; border-top: 2px dashed #e1e8ed; color: #718096; font-size: 12px; }
+        
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white;
+            display: flex; justify-content: space-around; padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 100;
+        }
+        .nav-item { flex: 1; text-align: center; padding: 5px; cursor: pointer; color: #666; font-size: 11px; }
+        .nav-item:active { background: #f0f2f5; }
+        .nav-item.active { color: #667eea; }
+        .nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+        
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: #333; color: white; padding: 12px 24px; border-radius: 25px;
+            font-size: 14px; display: none; z-index: 2000; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .toast.show { display: block; animation: slideUp 0.3s; }
+        
+        /* Utilities */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 8px; } .mt-2 { margin-top: 15px; }
+        
+        /* Print */
+        @media print { .no-print { display: none !important; } body { background: white; } }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 18px; }
+            .form-row { flex-direction: column; }
+            .form-group { min-width: 100%; }
+            table { font-size: 12px; } th, td { padding: 8px 5px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <h1>🍹 OLUWA-TUMISE</h1>
+            <p class="subtitle">DRINKS STORE</p>
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Select Branch</label>
+                    <select id="loginBranch" class="form-control">
+                        <option value="">-- Select Branch --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="loginRole" class="form-control">
+                        <option value="staff">Staff</option>
+                        <option value="manager">Manager</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>PIN (4 digits)</label>
+                    <input type="password" id="loginPin" class="form-control" maxlength="4" placeholder="Enter PIN" inputmode="numeric">
+                </div>
+                <button class="btn btn-primary" onclick="login()">Login</button>
+                <button class="btn btn-secondary" onclick="showModal('registerStaffModal')">Register New Attendant</button>
+                <button class="btn btn-secondary" onclick="showModal('registerBranchModal')">Register New Branch</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <div class="header">
+            <div class="logo">🍹</div>
+            <h1>OLUWA-TUMISE DRINKS STORE</h1>
+            <p>Inventory & Customer Transaction Tracker</p>
+            <div class="user-bar no-print">
+                <span id="userInfo">Main Branch | Manager</span>
+                <button class="logout-btn" onclick="logout()"> Logout</button>
+            </div>
+        </div>
+        
+        <nav class="nav-tabs no-print">
+            <button class="nav-tab active" onclick="showSection('inventory')">📦 Inventory</button>
+            <button class="nav-tab" onclick="showSection('customers')">👥 Customers</button>
+            <button class="nav-tab" onclick="showSection('sales')">📊 Today's Sales</button>
+            <button class="nav-tab" onclick="showSection('summary')">📈 Summary</button>
+            <button class="nav-tab" onclick="showSection('reports')">📋 Reports</button>
+        </nav>
+        
+        <div class="container">
+            <!-- Inventory Section -->
+            <section id="inventory" class="section active">
+                <div class="section-header">
+                    <h3 style="margin:0; border:none; padding:0; color:#667eea;">📦 Inventory Management</h3>
+                </div>
+                <div class="card">
+                    <h3>Add New Product</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name</label>
+                            <input type="text" id="prodName" class="form-control" placeholder="e.g., Coke, Pepsi">
+                        </div>
+                        <div class="form-group">
+                            <label>Pieces per Pack</label>
+                            <select id="prodPcsPerPack" class="form-control">
+                                <option value="12">12 pcs (Standard)</option>
+                                <option value="24">24 pcs (Can Malt)</option>
+                                <option value="20">20 pcs (Pure Water)</option>
+                                <option value="1">Individual Item</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity (Packs)</label>
+                            <input type="number" id="prodQty" class="form-control" placeholder="Number of packs">
+                        </div>
+                        <div class="form-group">
+                            <label>Price per Pack (₦)</label>
+                            <input type="number" id="prodPrice" class="form-control" placeholder="Price per pack">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="triggerManagerAction('addProduct')">Add Product</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Current Inventory</h3>
+                    <div id="inventoryAlerts"></div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Stock (Pcs)</th>
+                                    <th>Price/Pack</th>
+                                    <th>Last Updated</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Customers Section -->
+            <section id="customers" class="section">
+                <div class="section-header">
+                    <h3 style="margin:0; border:none; padding:0; color:#667eea;">👥 Customers & Orders</h3>
+                    <button class="back-btn" onclick="showSection('inventory')">🔙 Back</button>
+                </div>
+                <div class="card">
+                    <h3>Register New Customer</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" id="custName" class="form-control" placeholder="Full name">
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp Number</label>
+                            <input type="tel" id="custPhone" class="form-control" placeholder="08012345678" pattern="0[7-9][0-1][0-9]{8}">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addCustomer()">Register Customer</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Customer Orders</h3>
+                    <div class="order-header">
+                        <div class="session-info">
+                            <strong>Current Session</strong>
+                            <div class="time" id="sessionDisplay">Ready</div>
+                        </div>
+                        <div>
+                            <button class="btn btn-warning btn-sm" onclick="newDailyOrder()">📝 New Daily Order</button>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Select Customer</label>
+                            <select id="orderCustomer" class="form-control" onchange="populateCustomerOrder()">
+                                <option value="">-- Select Customer --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Select Product</label>
+                            <select id="orderProduct" class="form-control">
+                                <option value="">-- Select Product --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Unit</label>
+                            <select id="orderUnit" class="form-control">
+                                <option value="pcs">Pieces</option>
+                                <option value="packs">Packs</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="orderQty" class="form-control" value="1" min="1">
+                        </div>
+                    </div>
+                    <button class="btn btn-success" onclick="addToOrder()" style="width: 100%;">Add to Order</button>
+                    
+                    <div class="table-container mt-2">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Total (₦)</th>
+                                    <th>Timestamp</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>Total Orders</h4>
+                            <div class="value" id="totalOrders">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Total Value (₦)</h4>
+                            <div class="value" id="totalValue">0</div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-warning mt-2" onclick="generateReceipt()" style="width: 100%;">
+                        🧾 Generate Receipt
+                    </button>
+                </div>
+                
+                <!-- Returns Section under Orders -->
+                <div class="card">
+                    <h3>Process Return/Reconciliation</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Select Customer</label>
+                            <select id="returnCustomer" class="form-control" onchange="loadCustomerOrdersForReturn()">
+                                <option value="">-- Select Customer --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Order</label>
+                            <select id="returnOrder" class="form-control">
+                                <option value="">-- First select customer --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Return Quantity</label>
+                            <input type="number" id="returnQty" class="form-control" min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Unit</label>
+                            <select id="returnUnit" class="form-control">
+                                <option value="pcs">Pieces</option>
+                                <option value="packs">Packs</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Reason</label>
+                            <select id="returnReason" class="form-control">
+                                <option value="damaged">Damaged</option>
+                                <option value="expired">Expired</option>
+                                <option value="wrong_item">Wrong Item</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="processReturn()" style="width: 100%;">Process Return</button>
+                </div>
+            </section>
+            
+            <!-- Sales Section -->
+            <section id="sales" class="section">
+                <div class="section-header">
+                    <h3 style="margin:0; border:none; padding:0; color:#667eea;">📊 Today's Sales</h3>
+                    <button class="back-btn" onclick="showSection('customers')">🔙 Back</button>
+                </div>
+                <div class="card">
+                    <h3>Today's Customer Activity</h3>
+                    <div id="todaySales">
+                        <p class="text-center" style="color: #718096; padding: 20px;">No sales recorded today.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Summary Section -->
+            <section id="summary" class="section">
+                <div class="section-header">
+                    <h3 style="margin:0; border:none; padding:0; color:#667eea;">📈 Today's Summary</h3>
+                    <button class="back-btn" onclick="showSection('customers')">🔙 Back</button>
+                </div>
+                <div class="card">
+                    <h3>Items Sold & Stock Status</h3>
+                    <div id="summaryAlerts"></div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Total Sold</th>
+                                    <th>Remaining Stock</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summaryTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <div class="section-header">
+                    <h3 style="margin:0; border:none; padding:0; color:#667eea;">📋 Reports & Analytics</h3>
+                    <button class="back-btn" onclick="showSection('customers')">🔙 Back</button>
+                </div>
+                <div class="card">
+                    <h3>Sales Reports</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Report Type</label>
+                            <select id="reportType" class="form-control" onchange="updateReportDates()">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="dateSelectGroup">
+                            <label>Select Date</label>
+                            <input type="date" id="reportDate" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-row hidden" id="customDateRange">
+                        <div class="form-group">
+                            <label>From</label>
+                            <input type="date" id="reportFrom" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>To</label>
+                            <input type="date" id="reportTo" class="form-control">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+                    
+                    <div id="reportResult" class="mt-2 hidden">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h4>Total Sales</h4>
+                                <div class="value" id="reportSales">₦0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h4>Total Returns</h4>
+                                <div class="value" id="reportReturns">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h4>Net Revenue</h4>
+                                <div class="value" id="reportNet">₦0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h4>Orders</h4>
+                                <div class="value" id="reportOrders">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Inventory Summary</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Total Stock (Pcs)</th>
+                                    <th>Total Value (₦)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summaryTableInv"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav no-print">
+            <div class="nav-item active" onclick="showSection('inventory'); updateBottomNav(this);">
+                <span class="icon">📦</span><span>Inventory</span>
+            </div>
+            <div class="nav-item" onclick="showSection('customers'); updateBottomNav(this);">
+                <span class="icon">👥</span><span>Customers</span>
+            </div>
+            <div class="nav-item" onclick="showSection('sales'); updateBottomNav(this);">
+                <span class="icon">📊</span><span>Sales</span>
+            </div>
+            <div class="nav-item" onclick="showSection('summary'); updateBottomNav(this);">
+                <span class="icon">📈</span><span>Summary</span>
+            </div>
+            <div class="nav-item" onclick="showSection('reports'); updateBottomNav(this);">
+                <span class="icon">📋</span><span>Reports</span>
+            </div>
+        </nav>
+        
+        <!-- APP SIGNATURE -->
+        <div style="text-align:center; padding:15px; color:#718096; font-size:12px; margin-top:20px; border-top:1px solid #e1e8ed;">
+            <strong>BUILT BY TOMSTUDIO TECH ACADEMY</strong><br>
+            Contact: 08185504382
+        </div>
+    </div>
+    
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Receipt</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="receipt-container" id="receiptContent">
+                    <div class="receipt">
+                        <div class="receipt-header">
+                            <h2>OLUWA-TUMISE DRINKS</h2>
+                            <p id="receiptBranch">Main Branch</p>
+                        </div>
+                        <div class="receipt-info">
+                            <p><strong>Customer:</strong> <span id="rcptCustomer">-</span></p>
+                            <p><strong>Phone:</strong> <span id="rcptPhone">-</span></p>
+                            <p><strong>Date:</strong> <span id="rcptDate">-</span></p>
+                            <p><strong>Time:</strong> <span id="rcptTime">-</span></p>
+                            <p><strong>Attendant:</strong> <span id="rcptAttendant">-</span></p>
+                        </div>
+                        <div id="rcptItems"></div>
+                        <div class="receipt-total">
+                            <span>TOTAL</span>
+                            <span id="rcptTotal">₦0</span>
+                        </div>
+                        <div class="receipt-footer">
+                            <p>Thank you for your patronage!</p>
+                            <p>Your #1 Cold Drink Store!</p>
+                            <p style="margin-top:5px; font-weight:600; color:#667eea;">APP BUILT BY TOMSTUDIO TECH ACADEMY</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary btn-sm" onclick="printReceipt()">🖨️ Print</button>
+                <button class="btn btn-success btn-sm" onclick="shareWhatsApp()">📱 WhatsApp</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manager PIN Modal -->
+    <div id="managerPinModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Manager Authorization</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom:15px; color:#666; font-size:14px;">This action requires Manager approval.</p>
+                <div class="form-group">
+                    <label>Enter 4-Digit PIN</label>
+                    <input type="password" id="managerPinInput" class="form-control" maxlength="4" inputmode="numeric" placeholder="****">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="verifyManagerPin()">Authorize</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Register Staff Modal -->
+    <div id="registerStaffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Register New Attendant</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="staffName" class="form-control" placeholder="Enter name">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="staffRole" class="form-control">
+                        <option value="staff">Staff</option>
+                        <option value="manager">Manager</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>PIN (4 digits)</label>
+                    <input type="password" id="staffPin" class="form-control" maxlength="4" placeholder="Enter PIN" inputmode="numeric">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="registerStaff()">Register</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Register Branch Modal -->
+    <div id="registerBranchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Register New Branch</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Branch Name/Location</label>
+                    <input type="text" id="branchNameInput" class="form-control" placeholder="e.g., Lagos Branch">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="registerBranch()">Register</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('Service Worker Registered'))
+                    .catch(err => console.log('Service Worker Registration Failed', err));
+            });
+        }
+    </script>
+
+    <script>
+        // Data Storage
+        let products = JSON.parse(localStorage.getItem('otds_products')) || [];
+        let customers = JSON.parse(localStorage.getItem('otds_customers')) || [];
+        let currentOrder = JSON.parse(localStorage.getItem('otds_current_order')) || [];
+        let archivedOrders = JSON.parse(localStorage.getItem('otds_archived_orders')) || [];
+        let returns = JSON.parse(localStorage.getItem('otds_returns')) || [];
+        let branches = JSON.parse(localStorage.getItem('otds_branches')) || [{id: 1, name: 'Main Branch'}];
+        let staffs = JSON.parse(localStorage.getItem('otds_staffs')) || [];
+        let stockHistory = JSON.parse(localStorage.getItem('otds_stock_history')) || [];
+        
+        let currentUser = null;
+        let currentBranch = null;
+        let isLoggedIn = false;
+        let pendingAction = null;
+        let pendingActionData = null;
+        let currentSession = {
+            date: new Date().toLocaleDateString(),
+            startTime: new Date().toLocaleTimeString(),
+            id: Date.now()
+        };
+        const MANAGER_PIN = '1234';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBranches();
+            document.getElementById('reportDate').valueAsDate = new Date();
+            document.getElementById('reportFrom').valueAsDate = new Date();
+            document.getElementById('reportTo').valueAsDate = new Date();
+            updateSessionDisplay();
+            setInterval(updateSessionDisplay, 60000);
+            renderInventory();
+            renderCustomers();
+            updateProductDropdowns();
+            updateStats();
+            checkLowStock();
+        });
+        
+        // Login Functions
+        function loadBranches() {
+            const select = document.getElementById('loginBranch');
+            select.innerHTML = '<option value="">-- Select Branch --</option>';
+            branches.forEach(b => {
+                select.innerHTML += `<option value="${b.id}">${b.name}</option>`;
+            });
+        }
+        
+        function showModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            pendingAction = null;
+            document.getElementById('managerPinInput').value = '';
+        }
+        
+        function registerStaff() {
+            const name = document.getElementById('staffName').value.trim();
+            const role = document.getElementById('staffRole').value;
+            const pin = document.getElementById('staffPin').value;
+            if(!name || !pin || pin.length !== 4) {
+                showToast('Please enter name and 4-digit PIN'); return;
+            }
+            if(staffs.some(s => s.pin === pin)) {
+                showToast('PIN already exists'); return;
+            }
+            staffs.push({ id: Date.now(), name, role, pin });
+            localStorage.setItem('otds_staffs', JSON.stringify(staffs));
+            showToast('Staff registered successfully');
+            closeModal();
+            document.getElementById('staffName').value = '';
+            document.getElementById('staffPin').value = '';
+        }
+        
+        function registerBranch() {
+            const name = document.getElementById('branchNameInput').value.trim();
+            if(!name) { showToast('Please enter branch name'); return; }
+            branches.push({ id: Date.now(), name });
+            localStorage.setItem('otds_branches', JSON.stringify(branches));
+            loadBranches();
+            showToast('Branch registered successfully');
+            closeModal();
+            document.getElementById('branchNameInput').value = '';
+        }
+        
+        function login() {
+            const branchId = document.getElementById('loginBranch').value;
+            const role = document.getElementById('loginRole').value;
+            const pin = document.getElementById('loginPin').value;
+            
+            if(!branchId) { showToast('Please select a branch'); return; }
+            if(!pin || pin.length !== 4) { showToast('Please enter 4-digit PIN'); return; }
+            
+            if(role === 'manager' && pin === MANAGER_PIN) {
+                currentUser = { name: 'Manager', role: 'manager' };
+                currentBranch = branches.find(b => b.id == branchId);
+                completeLogin(); return;
+            }
+            
+            const staff = staffs.find(s => s.pin === pin && s.role === role);
+            if(staff) {
+                currentUser = staff;
+                currentBranch = branches.find(b => b.id == branchId);
+                completeLogin();
+            } else {
+                showToast('Invalid PIN or role');
+            }
+        }
+        
+        function completeLogin() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('userInfo').textContent = `${currentBranch.name} | ${currentUser.name}`;
+            document.getElementById('receiptBranch').textContent = currentBranch.name;
+            isLoggedIn = true;
+            renderInventory();
+            renderCustomers();
+            updateProductDropdowns();
+            updateStats();
+        }
+        
+        function logout() {
+            isLoggedIn = false;
+            currentUser = null;
+            currentBranch = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginPin').value = '';
+            showToast('Logged out successfully');
+        }
+        
+        // Manager Authorization
+        function triggerManagerAction(action, data = null) {
+            if(isLoggedIn && currentUser.role === 'manager') {
+                if(action === 'addProduct') addProductAction();
+                else if(action === 'restock') restockProduct();
+                return;
+            }
+            pendingAction = action;
+            pendingActionData = data;
+            showModal('managerPinModal');
+        }
+        
+        function verifyManagerPin() {
+            const pin = document.getElementById('managerPinInput').value;
+            if(pin === MANAGER_PIN) {
+                closeModal();
+                showToast('Manager authorized');
+                if(pendingAction === 'addProduct') addProductAction();
+                else if(pendingAction === 'restock') restockProduct();
+            } else {
+                showToast('Invalid PIN');
+            }
+        }
+        
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                if(tab.textContent.toLowerCase().includes(sectionId.replace('sec-', ''))) {
+                    tab.classList.add('active');
+                }
+            });
+            if(sectionId === 'sales') renderTodaySales();
+            if(sectionId === 'summary') renderSummary();
+            if(sectionId === 'reports') renderInventorySummary();
+        }
+        
+        function updateBottomNav(el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        }
+        
+        // Inventory Functions
+        function addProductAction() {
+            const name = document.getElementById('prodName').value.trim();
+            const pcsPerPack = parseInt(document.getElementById('prodPcsPerPack').value);
+            const packs = parseInt(document.getElementById('prodQty').value);
+            const pricePerPack = parseFloat(document.getElementById('prodPrice').value);
+            
+            if(!name || !packs || !pricePerPack) { showToast('Please fill all fields'); return; }
+            
+            const totalPcs = packs * pcsPerPack;
+            const timestamp = new Date().toLocaleString();
+            const existing = products.find(p => p.name.toLowerCase() === name.toLowerCase());
+            
+            if(existing) {
+                existing.totalPcs += totalPcs;
+                existing.pcsPerPack = pcsPerPack;
+                existing.pricePerPack = pricePerPack;
+            } else {
+                products.push({
+                    id: Date.now(), name: name.toUpperCase(), pcsPerPack, pricePerPack, totalPcs,
+                    lastUpdated: timestamp, addedBy: currentUser.name
+                });
+            }
+            
+            stockHistory.push({
+                productId: existing ? existing.id : Date.now(),
+                productName: name.toUpperCase(),
+                action: 'ADD',
+                qtyPcs: totalPcs,
+                timestamp,
+                user: currentUser.name
+            });
+            
+            saveData();
+            renderInventory();
+            updateProductDropdowns();
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodQty').value = '';
+            document.getElementById('prodPrice').value = '';
+            showToast('Product added successfully');
+        }
+        
+        function addProduct() { triggerManagerAction('addProduct'); }
+        
+        // Edit Product
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if(!product) return;
+            
+            const newName = prompt("Edit Product Name:", product.name);
+            if(newName === null) return;
+            
+            const newPrice = prompt("Edit Price per Pack:", product.pricePerPack);
+            if(newPrice === null) return;
+            
+            const newPcs = prompt("Edit Pcs per Pack:", product.pcsPerPack);
+            if(newPcs === null) return;
+            
+            if(newName && newName.trim()) product.name = newName.trim().toUpperCase();
+            if(newPrice && !isNaN(newPrice)) product.pricePerPack = parseFloat(newPrice);
+            if(newPcs && !isNaN(newPcs)) product.pcsPerPack = parseInt(newPcs);
+            
+            product.lastUpdated = new Date().toLocaleString();
+            saveData();
+            renderInventory();
+            updateProductDropdowns();
+            showToast("Product updated successfully");
+        }
+
+        // Delete Product
+        function deleteProduct(id) {
+            if(confirm("Are you sure you want to delete this product? This cannot be undone.")) {
+                products = products.filter(p => p.id !== id);
+                saveData();
+                renderInventory();
+                updateProductDropdowns();
+                showToast("Product deleted successfully");
+            }
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTable');
+            tbody.innerHTML = '';
+            products.forEach(product => {
+                const packs = Math.floor(product.totalPcs / product.pcsPerPack);
+                const rem = product.totalPcs % product.pcsPerPack;
+                const stockText = rem > 0 ? `${packs}p ${rem}c` : `${packs}p`;
+                
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td><strong>${product.name}</strong></td>
+                    <td>${stockText}</td>
+                    <td>₦${product.pricePerPack.toLocaleString()}</td>
+                    <td style="font-size:11px; color:#718096;">${product.lastUpdated || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="promptRestock(${product.id})">+ Stock</button>
+                        <button class="btn btn-warning btn-sm" onclick="editProduct(${product.id})">✏️ Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})">🗑️</button>
+                    </td>
+                `;
+            });
+        }
+        
+        function promptRestock(id) {
+            const qty = prompt('Enter additional packs to add:');
+            if(qty && !isNaN(qty) && parseInt(qty) > 0) {
+                pendingAction = 'restock';
+                pendingActionData = { productId: id, packs: parseInt(qty) };
+                triggerManagerAction('restock');
+            }
+        }
+        
+        function restockProduct() {
+            const { productId, packs } = pendingActionData;
+            const product = products.find(p => p.id === productId);
+            if(!product) return;
+            
+            const addedPcs = packs * product.pcsPerPack;
+            product.totalPcs += addedPcs;
+            product.lastUpdated = new Date().toLocaleString();
+            
+            stockHistory.push({
+                productId, productName: product.name, action: 'RESTOCK',
+                qtyPcs: addedPcs, timestamp: product.lastUpdated, user: currentUser.name
+            });
+            
+            saveData(); renderInventory(); updateProductDropdowns();
+            showToast(`Added ${packs} packs to ${product.name}`);
+        }
+        
+        function checkLowStock() {
+            const alertsDiv = document.getElementById('inventoryAlerts');
+            const lowStock = products.filter(p => p.totalPcs < p.pcsPerPack * 2);
+            if(lowStock.length === 0) { alertsDiv.innerHTML = ''; return; }
+            
+            let html = '<div class="alert alert-warning"><strong>⚠️ Low Stock Alert:</strong><ul style="margin:5px 0 0 15px;">';
+            lowStock.forEach(p => {
+                const packs = (p.totalPcs / p.pcsPerPack).toFixed(1);
+                html += `<li>${p.name}: ${packs} packs remaining</li>`;
+            });
+            html += '</ul></div>';
+            alertsDiv.innerHTML = html;
+        }
+        
+        // Customer Functions
+        function addCustomer() {
+            const name = document.getElementById('custName').value.trim();
+            let phone = document.getElementById('custPhone').value.trim();
+            if(!name) { showToast('Please enter customer name'); return; }
+            if(phone && !/^0[7-9][0-1][0-9]{8}$/.test(phone)) {
+                showToast('Enter valid Nigerian number (080...)'); return;
+            }
+            customers.push({ id: Date.now(), name, phone });
+            saveData(); renderCustomers();
+            document.getElementById('custName').value = '';
+            document.getElementById('custPhone').value = '';
+            showToast('Customer registered successfully');
+        }
+        
+        function renderCustomers() {
+            const selects = ['orderCustomer', 'returnCustomer'];
+            selects.forEach(selId => {
+                const sel = document.getElementById(selId);
+                sel.innerHTML = '<option value="">-- Select Customer --</option>';
+                customers.forEach(c => {
+                    sel.innerHTML += `<option value="${c.id}">${c.name} ${c.phone ? '('+c.phone+')' : ''}</option>`;
+                });
+            });
+        }
+        
+        function updateProductDropdowns() {
+            const sel = document.getElementById('orderProduct');
+            sel.innerHTML = '<option value="">-- Select Product --</option>';
+            products.forEach(p => {
+                const packs = (p.totalPcs / p.pcsPerPack).toFixed(1);
+                sel.innerHTML += `<option value="${p.id}">${p.name} (${packs} packs)</option>`;
+            });
+        }
+        
+        // Populate customer order when customer is selected
+        function populateCustomerOrder() {
+            const custId = document.getElementById('orderCustomer').value;
+            if(!custId) {
+                document.getElementById('ordersTable').innerHTML = '';
+                updateStats();
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Filter orders for selected customer only (today)
+            const customerOrders = currentOrder.filter(o => o.customerId == custId && o.dateISO === today);
+            
+            // Render only this customer's orders
+            renderCustomerOrders(customerOrders);
+            
+            // Update stats for this customer
+            const totalOrders = customerOrders.length;
+            const totalValue = customerOrders.reduce((sum, o) => sum + o.total, 0);
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalValue').textContent = totalValue.toLocaleString();
+        }
+        
+        // Render customer-specific orders
+        function renderCustomerOrders(orders) {
+            const tbody = document.getElementById('ordersTable');
+            tbody.innerHTML = '';
+            
+            orders.forEach(order => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${order.productName}</td>
+                    <td>${order.displayQty}</td>
+                    <td>₦${order.pricePerPack.toLocaleString()}/${order.pcsPerPack === 1 ? 'pc' : 'pack'}</td>
+                    <td>₦${order.total.toLocaleString()}</td>
+                    <td style="font-size:11px;">${order.date}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteOrder(${order.id})">🗑️</button>
+                    </td>
+                `;
+            });
+        }
+        
+        // Order Functions
+        function updateSessionDisplay() {
+            document.getElementById('sessionDisplay').textContent = 
+                `Started: ${currentSession.startTime} on ${currentSession.date}`;
+        }
+        
+        function newDailyOrder() {
+            if(currentOrder.length > 0) {
+                if(confirm('Archive current order and start fresh?')) {
+                    archivedOrders.push(...currentOrder.map(o => ({...o, sessionId: currentSession.id})));
+                    currentOrder = [];
+                    currentSession = { date: new Date().toLocaleDateString(), startTime: new Date().toLocaleTimeString(), id: Date.now() };
+                    saveData(); 
+                    const custId = document.getElementById('orderCustomer').value;
+                    if(custId) populateCustomerOrder();
+                    else {
+                        document.getElementById('ordersTable').innerHTML = '';
+                        updateStats();
+                    }
+                    updateSessionDisplay();
+                    showToast('New daily order started');
+                }
+            } else {
+                showToast('Ready for new order');
+            }
+        }
+        
+        function addToOrder() {
+            const custId = document.getElementById('orderCustomer').value;
+            const prodId = document.getElementById('orderProduct').value;
+            const unit = document.getElementById('orderUnit').value;
+            const qty = parseInt(document.getElementById('orderQty').value);
+            
+            if(!custId || !prodId || !qty || qty < 1) { showToast('Select customer, product & valid qty'); return; }
+            
+            const customer = customers.find(c => c.id == custId);
+            const product = products.find(p => p.id == prodId);
+            
+            const qtyInPcs = unit === 'packs' ? qty * product.pcsPerPack : qty;
+            if(qtyInPcs > product.totalPcs) { showToast('Insufficient stock'); return; }
+            
+            const pricePerPc = product.pricePerPack / product.pcsPerPack;
+            const total = pricePerPc * qtyInPcs;
+            const now = new Date();
+            
+            currentOrder.push({
+                id: Date.now(), customerId: custId, customerName: customer.name, customerPhone: customer.phone,
+                productId: prodId, productName: product.name, quantity: qtyInPcs, unit,
+                displayQty: `${qty} ${unit}`, pricePerPack: product.pricePerPack, pcsPerPack: product.pcsPerPack,
+                total, date: now.toLocaleString(), dateISO: now.toISOString().split('T')[0],
+                branch: currentBranch.name, attendant: currentUser.name,
+                sessionId: currentSession.id
+            });
+            
+            product.totalPcs -= qtyInPcs;
+            product.lastUpdated = new Date().toLocaleString();
+            
+            saveData(); 
+            populateCustomerOrder(); // Re-render for this customer
+            renderInventory(); 
+            updateProductDropdowns(); 
+            checkLowStock();
+            document.getElementById('orderQty').value = 1;
+            showToast('Added to order');
+        }
+        
+        // Delete Order
+        function deleteOrder(id) {
+            if(confirm('Are you sure you want to delete this order? Stock will be restored.')) {
+                const orderIndex = currentOrder.findIndex(o => o.id == id);
+                if(orderIndex >= 0) {
+                    const order = currentOrder[orderIndex];
+                    const product = products.find(p => p.id == order.productId);
+                    
+                    product.totalPcs += order.quantity;
+                    product.lastUpdated = new Date().toLocaleString();
+                    
+                    currentOrder.splice(orderIndex, 1);
+                    
+                    saveData(); 
+                    const custId = document.getElementById('orderCustomer').value;
+                    if(custId) populateCustomerOrder();
+                    else {
+                        document.getElementById('ordersTable').innerHTML = '';
+                        updateStats();
+                    }
+                    renderInventory(); 
+                    showToast('Order deleted successfully');
+                }
+            }
+        }
+        
+        function updateStats() {
+            const totalOrders = currentOrder.length;
+            const totalValue = currentOrder.reduce((sum, o) => sum + o.total, 0);
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalValue').textContent = totalValue.toLocaleString();
+        }
+        
+        // Receipt Functions
+        function generateReceipt() {
+            const custId = document.getElementById('orderCustomer').value;
+            if(!custId) { showToast('Select a customer first'); return; }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const customerOrders = currentOrder.filter(o => o.customerId == custId && o.dateISO === today);
+            
+            if(customerOrders.length === 0) { showToast('No orders for this customer today'); return; }
+            
+            const customer = customers.find(c => c.id == custId);
+            document.getElementById('rcptCustomer').textContent = customer.name;
+            document.getElementById('rcptPhone').textContent = customer.phone || 'N/A';
+            document.getElementById('rcptDate').textContent = new Date().toLocaleDateString();
+            document.getElementById('rcptTime').textContent = new Date().toLocaleTimeString();
+            document.getElementById('rcptAttendant').textContent = currentUser.name;
+            
+            const itemsDiv = document.getElementById('rcptItems'); itemsDiv.innerHTML = '';
+            let total = 0;
+            customerOrders.forEach(item => {
+                total += item.total;
+                itemsDiv.innerHTML += `<div class="receipt-item"><span>${item.productName} (${item.displayQty})</span><span>₦${item.total.toLocaleString()}</span></div>`;
+            });
+            document.getElementById('rcptTotal').textContent = '₦' + total.toLocaleString();
+            showModal('receiptModal');
+        }
+        
+        function printReceipt() { window.print(); }
+        
+        function shareWhatsApp() {
+            const custId = document.getElementById('orderCustomer').value;
+            if(!custId) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const customerOrders = currentOrder.filter(o => o.customerId == custId && o.dateISO === today);
+            if(customerOrders.length === 0) return;
+            
+            const customer = customers.find(c => c.id == custId);
+            let msg = `*OLUWA-TUMISE DRINKS STORE*\n${currentBranch.name}\n\n`;
+            msg += `Customer: ${customer.name}\nDate: ${new Date().toLocaleString()}\nAttendant: ${currentUser.name}\n\n`;
+            let total = 0;
+            customerOrders.forEach(item => {
+                msg += `${item.productName} (${item.displayQty}) = ₦${item.total.toLocaleString()}\n`;
+                total += item.total;
+            });
+            msg += `\n*TOTAL: ₦${total.toLocaleString()}*\n\nThank you for your patronage!`;
+            
+            let phone = customer.phone ? customer.phone.replace(/^0/, '234') : prompt('Enter WhatsApp number:');
+            if(phone) {
+                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            }
+        }
+        
+        // Return Functions
+        function loadCustomerOrdersForReturn() {
+            const custId = document.getElementById('returnCustomer').value;
+            const sel = document.getElementById('returnOrder');
+            sel.innerHTML = '<option value="">-- Select Order --</option>';
+            const allOrders = [...archivedOrders, ...currentOrder];
+            allOrders.filter(o => o.customerId == custId).forEach((order, idx) => {
+                sel.innerHTML += `<option value="${order.id}">${order.productName} - ${order.displayQty}</option>`;
+            });
+        }
+        
+        function processReturn() {
+            const custId = document.getElementById('returnCustomer').value;
+            const orderId = document.getElementById('returnOrder').value;
+            const qty = parseInt(document.getElementById('returnQty').value);
+            const unit = document.getElementById('returnUnit').value;
+            const reason = document.getElementById('returnReason').value;
+            
+            if(!custId || !orderId || !qty || qty < 1) { showToast('Fill all fields correctly'); return; }
+            
+            const allOrders = [...archivedOrders, ...currentOrder];
+            const order = allOrders.find(o => o.id == orderId);
+            if(!order) { showToast('Order not found'); return; }
+            
+            const product = products.find(p => p.id == order.productId);
+            const qtyInPcs = unit === 'packs' ? qty * order.pcsPerPack : qty;
+            
+            if(qtyInPcs > order.quantity) { showToast('Return qty exceeds ordered qty'); return; }
+            
+            product.totalPcs += qtyInPcs;
+            product.lastUpdated = new Date().toLocaleString();
+            
+            const refund = (order.total / order.quantity) * qtyInPcs;
+            returns.push({
+                id: Date.now(), orderId, customerName: order.customerName, productName: order.productName,
+                quantity: qty, unit, refund, reason, date: new Date().toLocaleString(), branch: currentBranch.name
+            });
+            
+            const orderIndex = currentOrder.findIndex(o => o.id == orderId);
+            if(orderIndex >= 0) {
+                if(qtyInPcs >= order.quantity) {
+                    currentOrder.splice(orderIndex, 1);
+                } else {
+                    order.quantity -= qtyInPcs;
+                    order.displayQty = `${order.quantity} pcs`;
+                    order.total = (order.pricePerPack / order.pcsPerPack) * order.quantity;
+                }
+            }
+            
+            saveData(); 
+            renderInventory(); 
+            const currentCustId = document.getElementById('orderCustomer').value;
+            if(currentCustId) populateCustomerOrder();
+            checkLowStock();
+            showToast('Return processed successfully');
+        }
+        
+        // Sales & Summary Functions
+        function renderTodaySales() {
+            const today = new Date().toISOString().split('T')[0];
+            const allOrders = [...archivedOrders, ...currentOrder];
+            const todayOrders = allOrders.filter(o => o.dateISO === today);
+            
+            const div = document.getElementById('todaySales');
+            if(todayOrders.length === 0) {
+                div.innerHTML = '<p class="text-center" style="color:#718096; padding:20px;">No sales recorded today.</p>';
+                return;
+            }
+            
+            const customerSales = {};
+            todayOrders.forEach(o => {
+                if(!customerSales[o.customerName]) {
+                    customerSales[o.customerName] = { orders: [], total: 0, phone: o.customerPhone };
+                }
+                customerSales[o.customerName].orders.push(o);
+                customerSales[o.customerName].total += o.total;
+            });
+            
+            let html = '';
+            for(const [custName, data] of Object.entries(customerSales)) {
+                html += `<div class="card" style="margin-bottom:15px; border-left-color:#48bb78;">
+                    <h4 style="color:#2d3748; margin-bottom:10px;">${custName} ${data.phone ? '<small style="color:#718096">('+data.phone+')</small>' : ''} 
+                    <span class="badge badge-success" style="float:right;">Total: ₦${data.total.toLocaleString()}</span></h4>
+                    <div class="table-container"><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th>Time</th></tr></thead><tbody>`;
+                data.orders.forEach(o => {
+                    const timeStr = o.date.split(', ')[1] || '';
+                    html += `<tr>
+                        <td>${o.productName}</td>
+                        <td>${o.displayQty}</td>
+                        <td>₦${o.pricePerPack.toLocaleString()}</td>
+                        <td>₦${o.total.toLocaleString()}</td>
+                        <td style="font-size:11px;">${timeStr}</td>
+                    </tr>`;
+                });
+                html += `</tbody></table></div></div>`;
+            }
+            div.innerHTML = html;
+        }
+        
+        function renderSummary() {
+            const today = new Date().toISOString().split('T')[0];
+            const allOrders = [...archivedOrders, ...currentOrder].filter(o => o.dateISO === today);
+            
+            const productSales = {};
+            allOrders.forEach(o => {
+                if(!productSales[o.productName]) productSales[o.productName] = { sold: 0, productId: o.productId };
+                productSales[o.productName].sold += o.quantity;
+            });
+            
+            const tbody = document.getElementById('summaryTable'); tbody.innerHTML = '';
+            const alertsDiv = document.getElementById('summaryAlerts'); let lowHtml = '';
+            
+            products.forEach(p => {
+                const soldData = productSales[p.name] || { sold: 0 };
+                const remainingPcs = p.totalPcs;
+                const packsRem = (remainingPcs / p.pcsPerPack).toFixed(1);
+                const isLow = remainingPcs < (p.pcsPerPack * 2);
+                const status = isLow ? '<span class="badge badge-danger">Low Stock</span>' : '<span class="badge badge-success">OK</span>';
+                
+                if(isLow) lowHtml += `<li>${p.name} - Only ${packsRem} packs left</li>`;
+                
+                const row = tbody.insertRow();
+                row.innerHTML = `<td><strong>${p.name}</strong></td><td>${soldData.sold}</td><td>${packsRem} packs</td><td>${status}</td>`;
+            });
+            
+            alertsDiv.innerHTML = lowHtml ? `<div class="alert alert-danger"><strong>⚠️ Low Stock Items:</strong><ul style="margin:5px 0 0 15px;">${lowHtml}</ul></div>` : '';
+        }
+        
+        function renderInventorySummary() {
+            const tbody = document.getElementById('summaryTableInv'); tbody.innerHTML = '';
+            products.forEach(p => {
+                const packs = (p.totalPcs / p.pcsPerPack).toFixed(1);
+                const value = (p.totalPcs / p.pcsPerPack) * p.pricePerPack;
+                const row = tbody.insertRow();
+                row.innerHTML = `<td><strong>${p.name}</strong></td><td>${packs} packs</td><td>₦${value.toLocaleString()}</td>`;
+            });
+        }
+        
+        // Report Functions
+        function updateReportDates() {
+            const type = document.getElementById('reportType').value;
+            const custom = document.getElementById('customDateRange');
+            const single = document.getElementById('dateSelectGroup');
+            if(type === 'custom') { custom.classList.remove('hidden'); single.classList.add('hidden'); }
+            else { custom.classList.add('hidden'); single.classList.remove('hidden'); }
+        }
+        
+        function generateReport() {
+            const type = document.getElementById('reportType').value;
+            let from, to;
+            if(type === 'custom') {
+                from = document.getElementById('reportFrom').value;
+                to = document.getElementById('reportTo').value;
+            } else {
+                const d = document.getElementById('reportDate').value;
+                from = d; to = d;
+                if(type === 'weekly') {
+                    const dt = new Date(); dt.setDate(dt.getDate()-7);
+                    from = dt.toISOString().split('T')[0];
+                } else if(type === 'monthly') {
+                    const dt = new Date(); dt.setDate(dt.getDate()-30);
+                    from = dt.toISOString().split('T')[0];
+                }
+            }
+            if(!from || !to) { showToast('Select dates'); return; }
+            
+            const allOrders = [...archivedOrders, ...currentOrder];
+            const filtered = allOrders.filter(o => o.dateISO >= from && o.dateISO <= to);
+            
+            // FIXED: Properly calculate returns
+            const filteredRet = returns.filter(r => {
+                const rd = r.date.split(',')[0];
+                const rDateObj = new Date(rd);
+                const rISO = isNaN(rDateObj) ? '' : rDateObj.toISOString().split('T')[0];
+                return rISO >= from && rISO <= to;
+            });
+            
+            const sales = filtered.reduce((a,o)=>a+o.total,0);
+            const ret = filteredRet.reduce((a,r)=>a+(parseFloat(r.refund)||0),0);
+            
+            document.getElementById('reportSales').textContent = '₦'+sales.toLocaleString();
+            document.getElementById('reportReturns').textContent = '₦'+ret.toLocaleString();
+            document.getElementById('reportNet').textContent = '₦'+(sales-ret).toLocaleString();
+            document.getElementById('reportOrders').textContent = filtered.length;
+            document.getElementById('reportResult').classList.remove('hidden');
+        }
+        
+        // Utilities
+        function saveData() {
+            localStorage.setItem('otds_products', JSON.stringify(products));
+            localStorage.setItem('otds_customers', JSON.stringify(customers));
+            localStorage.setItem('otds_current_order', JSON.stringify(currentOrder));
+            localStorage.setItem('otds_archived_orders', JSON.stringify(archivedOrders));
+            localStorage.setItem('otds_returns', JSON.stringify(returns));
+            localStorage.setItem('otds_stock_history', JSON.stringify(stockHistory));
+        }
+        
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+        
+        window.onclick = function(e) {
+            if(e.target.classList.contains('modal')) closeModal();
+        }
+    </script>
+</body>
+</html>
