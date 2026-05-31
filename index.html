@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>OLUWA-TUMISE DRINKS STORE</title>
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
     <!-- Export Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
@@ -526,7 +529,7 @@
                         <div class="stats-grid">
                             <div class="stat-card">
                                 <h4>Total Sales</h4>
-                                <div class="value" id="reportSales">0</div>
+                                <div class="value" id="reportSales">₦0</div>
                             </div>
                             <div class="stat-card">
                                 <h4>Total Returns</h4>
@@ -988,20 +991,15 @@
             
             // Inventory Alerts Logic
             let alertHtml = '';
-            let lowStockFound = false;
-            
             products.forEach(product => {
                 const packs = Math.floor(product.totalPcs / product.pcsPerPack);
                 
                 if(packs < 3) {
                     alertHtml += `<div class="alert alert-danger"><strong>🔴 CRITICAL:</strong> ${product.name} is critically low (< 3 packs)</div>`;
-                    lowStockFound = true;
                 } else if(packs < 5) {
                     alertHtml += `<div class="alert alert-warning"><strong>🟠 WARNING:</strong> ${product.name} is running low (< 5 packs)</div>`;
-                    lowStockFound = true;
                 } else if(packs < 10) {
                     alertHtml += `<div class="alert alert-info"><strong>🟡 NOTICE:</strong> ${product.name} stock is below 10 packs</div>`;
-                    lowStockFound = true;
                 }
             });
             
@@ -1017,7 +1015,7 @@
                 row.innerHTML = `
                     <td><strong>${product.name}</strong></td>
                     <td>${stockText}</td>
-                    <td>${product.pricePerPack.toLocaleString()}</td>
+                    <td>₦${product.pricePerPack.toLocaleString()}</td>
                     <td style="font-size:11px; color:#718096;">${product.lastUpdated || 'N/A'}</td>
                     <td>
                         <button class="btn btn-primary btn-sm" onclick="promptRestock(${product.id})">+ Stock</button>
@@ -1286,17 +1284,17 @@
         }
         
         // Return Functions
-        // Updated to only highlight present day orders
+        // FIXED: Only show TODAY's orders for selected customer
         function loadCustomerOrdersForReturn() {
             const custId = document.getElementById('returnCustomer').value;
             const sel = document.getElementById('returnOrder');
             sel.innerHTML = '<option value="">-- Select Order --</option>';
             const today = new Date().toISOString().split('T')[0];
             
-            // Filter for TODAY's orders only
+            // Filter for TODAY's orders ONLY
             const todayOrders = currentOrder.filter(o => o.customerId == custId && o.dateISO === today);
             
-            todayOrders.forEach((order, idx) => {
+            todayOrders.forEach((order) => {
                 sel.innerHTML += `<option value="${order.id}">${order.productName} - ${order.displayQty} (Today)</option>`;
             });
             
@@ -1575,6 +1573,41 @@
         window.onclick = function(e) {
             if(e.target.classList.contains('modal')) closeModal();
         }
+
+        // PWA Install Prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Show install button
+    showInstallButton();
+});
+
+function showInstallButton() {
+    // Create install button if not exists
+    if(!document.getElementById('installBtn')) {
+        const btn = document.createElement('button');
+        btn.id = 'installBtn';
+        btn.className = 'btn btn-primary';
+        btn.innerHTML = '📥 Install App';
+        btn.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:1000;';
+        btn.onclick = installApp;
+        document.body.appendChild(btn);
+    }
+}
+
+function installApp() {
+    if(deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+            if(choiceResult.outcome === 'accepted') {
+                console.log('User accepted install');
+            }
+            deferredPrompt = null;
+            document.getElementById('installBtn').style.display = 'none';
+        });
+    }
+}
     </script>
 </body>
 </html>
