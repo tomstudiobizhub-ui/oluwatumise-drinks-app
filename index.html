@@ -4,12 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>OLUWA-TUMISE DRINKS STORE</title>
-    
-    <!-- PWA Manifest & Theme Color -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#667eea">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #333; padding-bottom: 70px; }
@@ -125,7 +123,7 @@
         }
         .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
         .alert-danger { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
-        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
         
         /* Badges */
         .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
@@ -293,6 +291,7 @@
                 
                 <div class="card">
                     <h3>Current Inventory</h3>
+                    <!-- Inventory Alerts Container -->
                     <div id="inventoryAlerts"></div>
                     <div class="table-container">
                         <table>
@@ -315,7 +314,7 @@
             <section id="customers" class="section">
                 <div class="section-header">
                     <h3 style="margin:0; border:none; padding:0; color:#667eea;">👥 Customers & Orders</h3>
-                    <button class="back-btn" onclick="showSection('inventory')">🔙 Back</button>
+                    <button class="back-btn" onclick="showSection('inventory')"> Back</button>
                 </div>
                 <div class="card">
                     <h3>Register New Customer</h3>
@@ -340,7 +339,7 @@
                             <div class="time" id="sessionDisplay">Ready</div>
                         </div>
                         <div>
-                            <button class="btn btn-warning btn-sm" onclick="newDailyOrder()">📝 New Daily Order</button>
+                            <button class="btn btn-warning btn-sm" onclick="newDailyOrder()"> New Daily Order</button>
                         </div>
                     </div>
                     <div class="form-row">
@@ -436,10 +435,11 @@
                         <div class="form-group">
                             <label>Reason</label>
                             <select id="returnReason" class="form-control">
-                                <option value="damaged">Damaged</option>
-                                <option value="expired">Expired</option>
+                                <option value="unsold">Unsold</option>
+                                <option value="leaked">Leaked</option>
+                                <option value="no_label">No Label</option>
                                 <option value="wrong_item">Wrong Item</option>
-                                <option value="other">Other</option>
+                                <option value="others">Others</option>
                             </select>
                         </div>
                     </div>
@@ -492,6 +492,7 @@
                     <h3 style="margin:0; border:none; padding:0; color:#667eea;">📋 Reports & Analytics</h3>
                     <button class="back-btn" onclick="showSection('customers')">🔙 Back</button>
                 </div>
+                
                 <div class="card">
                     <h3>Sales Reports</h3>
                     <div class="form-row">
@@ -525,11 +526,11 @@
                         <div class="stats-grid">
                             <div class="stat-card">
                                 <h4>Total Sales</h4>
-                                <div class="value" id="reportSales">₦0</div>
+                                <div class="value" id="reportSales">0</div>
                             </div>
                             <div class="stat-card">
                                 <h4>Total Returns</h4>
-                                <div class="value" id="reportReturns">0</div>
+                                <div class="value" id="reportReturns">₦0</div>
                             </div>
                             <div class="stat-card">
                                 <h4>Net Revenue</h4>
@@ -543,6 +544,30 @@
                     </div>
                 </div>
                 
+                <!-- Export Section -->
+                <div class="card">
+                    <h3>Export Data (PDF / Excel)</h3>
+                    <p style="font-size:12px; color:#666; margin-bottom:10px;">Export customer activities for review.</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Export Type</label>
+                            <select id="exportType" class="form-control">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="exportDate" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <button class="btn btn-danger btn-sm" onclick="exportToPDF()">📄 Export PDF</button>
+                        <button class="btn btn-success btn-sm" onclick="exportToExcel()">📊 Export Excel</button>
+                    </div>
+                </div>
+
                 <div class="card">
                     <h3>Inventory Summary</h3>
                     <div class="table-container">
@@ -702,17 +727,6 @@
     
     <div id="toast" class="toast"></div>
 
-    <!-- Service Worker Registration -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js')
-                    .then(reg => console.log('Service Worker Registered'))
-                    .catch(err => console.log('Service Worker Registration Failed', err));
-            });
-        }
-    </script>
-
     <script>
         // Data Storage
         let products = JSON.parse(localStorage.getItem('otds_products')) || [];
@@ -742,13 +756,13 @@
             document.getElementById('reportDate').valueAsDate = new Date();
             document.getElementById('reportFrom').valueAsDate = new Date();
             document.getElementById('reportTo').valueAsDate = new Date();
+            document.getElementById('exportDate').valueAsDate = new Date();
             updateSessionDisplay();
             setInterval(updateSessionDisplay, 60000);
             renderInventory();
             renderCustomers();
             updateProductDropdowns();
             updateStats();
-            checkLowStock();
         });
         
         // Login Functions
@@ -878,7 +892,9 @@
             });
             if(sectionId === 'sales') renderTodaySales();
             if(sectionId === 'summary') renderSummary();
-            if(sectionId === 'reports') renderInventorySummary();
+            if(sectionId === 'reports') {
+                renderInventorySummary();
+            }
         }
         
         function updateBottomNav(el) {
@@ -969,6 +985,29 @@
         function renderInventory() {
             const tbody = document.getElementById('inventoryTable');
             tbody.innerHTML = '';
+            
+            // Inventory Alerts Logic
+            let alertHtml = '';
+            let lowStockFound = false;
+            
+            products.forEach(product => {
+                const packs = Math.floor(product.totalPcs / product.pcsPerPack);
+                
+                if(packs < 3) {
+                    alertHtml += `<div class="alert alert-danger"><strong>🔴 CRITICAL:</strong> ${product.name} is critically low (< 3 packs)</div>`;
+                    lowStockFound = true;
+                } else if(packs < 5) {
+                    alertHtml += `<div class="alert alert-warning"><strong>🟠 WARNING:</strong> ${product.name} is running low (< 5 packs)</div>`;
+                    lowStockFound = true;
+                } else if(packs < 10) {
+                    alertHtml += `<div class="alert alert-info"><strong>🟡 NOTICE:</strong> ${product.name} stock is below 10 packs</div>`;
+                    lowStockFound = true;
+                }
+            });
+            
+            document.getElementById('inventoryAlerts').innerHTML = alertHtml;
+
+            // Render Table
             products.forEach(product => {
                 const packs = Math.floor(product.totalPcs / product.pcsPerPack);
                 const rem = product.totalPcs % product.pcsPerPack;
@@ -978,7 +1017,7 @@
                 row.innerHTML = `
                     <td><strong>${product.name}</strong></td>
                     <td>${stockText}</td>
-                    <td>₦${product.pricePerPack.toLocaleString()}</td>
+                    <td>${product.pricePerPack.toLocaleString()}</td>
                     <td style="font-size:11px; color:#718096;">${product.lastUpdated || 'N/A'}</td>
                     <td>
                         <button class="btn btn-primary btn-sm" onclick="promptRestock(${product.id})">+ Stock</button>
@@ -1014,20 +1053,6 @@
             
             saveData(); renderInventory(); updateProductDropdowns();
             showToast(`Added ${packs} packs to ${product.name}`);
-        }
-        
-        function checkLowStock() {
-            const alertsDiv = document.getElementById('inventoryAlerts');
-            const lowStock = products.filter(p => p.totalPcs < p.pcsPerPack * 2);
-            if(lowStock.length === 0) { alertsDiv.innerHTML = ''; return; }
-            
-            let html = '<div class="alert alert-warning"><strong>⚠️ Low Stock Alert:</strong><ul style="margin:5px 0 0 15px;">';
-            lowStock.forEach(p => {
-                const packs = (p.totalPcs / p.pcsPerPack).toFixed(1);
-                html += `<li>${p.name}: ${packs} packs remaining</li>`;
-            });
-            html += '</ul></div>';
-            alertsDiv.innerHTML = html;
         }
         
         // Customer Functions
@@ -1170,7 +1195,6 @@
             populateCustomerOrder(); // Re-render for this customer
             renderInventory(); 
             updateProductDropdowns(); 
-            checkLowStock();
             document.getElementById('orderQty').value = 1;
             showToast('Added to order');
         }
@@ -1262,14 +1286,23 @@
         }
         
         // Return Functions
+        // Updated to only highlight present day orders
         function loadCustomerOrdersForReturn() {
             const custId = document.getElementById('returnCustomer').value;
             const sel = document.getElementById('returnOrder');
             sel.innerHTML = '<option value="">-- Select Order --</option>';
-            const allOrders = [...archivedOrders, ...currentOrder];
-            allOrders.filter(o => o.customerId == custId).forEach((order, idx) => {
-                sel.innerHTML += `<option value="${order.id}">${order.productName} - ${order.displayQty}</option>`;
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Filter for TODAY's orders only
+            const todayOrders = currentOrder.filter(o => o.customerId == custId && o.dateISO === today);
+            
+            todayOrders.forEach((order, idx) => {
+                sel.innerHTML += `<option value="${order.id}">${order.productName} - ${order.displayQty} (Today)</option>`;
             });
+            
+            if(todayOrders.length === 0 && custId) {
+                sel.innerHTML += '<option value="">No orders today</option>';
+            }
         }
         
         function processReturn() {
@@ -1281,8 +1314,7 @@
             
             if(!custId || !orderId || !qty || qty < 1) { showToast('Fill all fields correctly'); return; }
             
-            const allOrders = [...archivedOrders, ...currentOrder];
-            const order = allOrders.find(o => o.id == orderId);
+            const order = currentOrder.find(o => o.id == orderId);
             if(!order) { showToast('Order not found'); return; }
             
             const product = products.find(p => p.id == order.productId);
@@ -1294,9 +1326,13 @@
             product.lastUpdated = new Date().toLocaleString();
             
             const refund = (order.total / order.quantity) * qtyInPcs;
+            
+            // Save return with dateISO for accurate reporting
             returns.push({
                 id: Date.now(), orderId, customerName: order.customerName, productName: order.productName,
-                quantity: qty, unit, refund, reason, date: new Date().toLocaleString(), branch: currentBranch.name
+                quantity: qty, unit, refund, reason, date: new Date().toLocaleString(), 
+                dateISO: new Date().toISOString().split('T')[0],
+                branch: currentBranch.name
             });
             
             const orderIndex = currentOrder.findIndex(o => o.id == orderId);
@@ -1314,7 +1350,6 @@
             renderInventory(); 
             const currentCustId = document.getElementById('orderCustomer').value;
             if(currentCustId) populateCustomerOrder();
-            checkLowStock();
             showToast('Return processed successfully');
         }
         
@@ -1430,12 +1465,9 @@
             const allOrders = [...archivedOrders, ...currentOrder];
             const filtered = allOrders.filter(o => o.dateISO >= from && o.dateISO <= to);
             
-            // FIXED: Properly calculate returns
+            // FIXED: Properly calculate returns with dateISO
             const filteredRet = returns.filter(r => {
-                const rd = r.date.split(',')[0];
-                const rDateObj = new Date(rd);
-                const rISO = isNaN(rDateObj) ? '' : rDateObj.toISOString().split('T')[0];
-                return rISO >= from && rISO <= to;
+                return r.dateISO >= from && r.dateISO <= to;
             });
             
             const sales = filtered.reduce((a,o)=>a+o.total,0);
@@ -1446,6 +1478,82 @@
             document.getElementById('reportNet').textContent = '₦'+(sales-ret).toLocaleString();
             document.getElementById('reportOrders').textContent = filtered.length;
             document.getElementById('reportResult').classList.remove('hidden');
+        }
+
+        // Export Functions
+        function exportToPDF() {
+            const type = document.getElementById('exportType').value;
+            const date = document.getElementById('exportDate').value;
+            const allOrders = [...archivedOrders, ...currentOrder];
+            
+            let filteredData = allOrders;
+            if(type === 'daily') filteredData = allOrders.filter(o => o.dateISO === date);
+            else {
+                const endDate = new Date(date);
+                const startDate = new Date(endDate);
+                startDate.setDate(startDate.getDate() - (type === 'weekly' ? 7 : 30));
+                filteredData = allOrders.filter(o => o.dateISO >= startDate.toISOString().split('T')[0] && o.dateISO <= date);
+            }
+
+            if(filteredData.length === 0) { showToast('No data to export for this period'); return; }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text("Oluwa-Tumise Drinks Store - Customer Activity Report", 14, 22);
+            doc.setFontSize(11);
+            doc.text(`Report: ${type.toUpperCase()} | Date: ${date}`, 14, 30);
+
+            const tableData = filteredData.map(o => [
+                o.date.split(',')[0],
+                o.customerName,
+                o.productName,
+                o.displayQty,
+                `₦${o.total.toLocaleString()}`
+            ]);
+
+            doc.autoTable({
+                startY: 40,
+                head: [['Date', 'Customer', 'Product', 'Qty', 'Total']],
+                body: tableData,
+                theme: 'grid'
+            });
+
+            doc.save(`Report_${type}_${date}.pdf`);
+            showToast('PDF Exported Successfully');
+        }
+
+        function exportToExcel() {
+            const type = document.getElementById('exportType').value;
+            const date = document.getElementById('exportDate').value;
+            const allOrders = [...archivedOrders, ...currentOrder];
+            
+            let filteredData = allOrders;
+            if(type === 'daily') filteredData = allOrders.filter(o => o.dateISO === date);
+            else {
+                const endDate = new Date(date);
+                const startDate = new Date(endDate);
+                startDate.setDate(startDate.getDate() - (type === 'weekly' ? 7 : 30));
+                filteredData = allOrders.filter(o => o.dateISO >= startDate.toISOString().split('T')[0] && o.dateISO <= date);
+            }
+
+            if(filteredData.length === 0) { showToast('No data to export for this period'); return; }
+
+            const data = filteredData.map(o => ({
+                Date: o.date.split(',')[0],
+                Customer: o.customerName,
+                Phone: o.customerPhone || 'N/A',
+                Product: o.productName,
+                Quantity: o.displayQty,
+                Total: `₦${o.total.toLocaleString()}`,
+                Branch: o.branch
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Activity");
+            XLSX.writeFile(wb, `Report_${type}_${date}.xlsx`);
+            showToast('Excel Exported Successfully');
         }
         
         // Utilities
